@@ -70,31 +70,28 @@ function Dashboard() {
 const ProtectedDashboard = withAuth()(Dashboard);
 ```
 
-### Next.js Usage
+### Advanced Usage with Custom Stores
 
 ```tsx
-import { AuthProvider, useAuth } from 'sessionize-auth/nextjs';
+import { AuthProvider, useAuth, createMemoryStore } from 'sessionize-auth';
 
-// pages/_app.tsx
-function MyApp({ Component, pageProps }) {
+// Custom store for testing or SSR
+const memoryStore = createMemoryStore();
+
+function App() {
   return (
-    <AuthProvider config={{ storageType: 'cookies' }}>
-      <Component {...pageProps} />
+    <AuthProvider
+      config={{
+        storageType: 'localStorage',
+        redirectPath: '/login',
+        returnToParam: 'returnTo',
+        storageKey: 'my_app_session'
+      }}
+    >
+      <YourApp />
     </AuthProvider>
   );
 }
-
-// middleware.ts
-import { createAuthMiddleware } from 'sessionize-auth/nextjs';
-
-export default createAuthMiddleware({
-  protectedPaths: ['/dashboard', '/profile'],
-  redirectPath: '/login'
-});
-
-export const config = {
-  matcher: ['/dashboard/:path*', '/profile/:path*']
-};
 ```
 
 ## 📚 Documentation
@@ -111,18 +108,24 @@ const store = createSessionStore({
   storageType: 'localStorage', // 'localStorage' | 'sessionStorage' | 'cookies'
   storageKey: 'user_session'
 });
+
+// Access session data
+const { account, startSession, closeSession } = store.getState();
 ```
 
 #### Return-to Functionality
 Automatically redirect users back to their intended destination after login.
 
 ```tsx
-// When accessing a protected route, the current URL is saved
+// When accessing a protected route, the current URL is automatically saved
 // After login, user is redirected back to the original location
 const { login } = useAuth();
 
-// Login with return-to
+// Login with optional return-to parameter
 login(userData, '/dashboard/settings');
+
+// Or let the system handle it automatically
+login(userData); // Will redirect to saved return-to URL
 ```
 
 ### Advanced Configuration
@@ -130,79 +133,153 @@ login(userData, '/dashboard/settings');
 #### Custom Storage Backend
 
 ```tsx
-import { createRedisStore } from 'sessionize-auth/stores';
+import { createRedisStore, createMemoryStore } from 'sessionize-auth/stores';
 
+// Redis store (for production)
 const redisStore = createRedisStore({
   host: 'localhost',
   port: 6379,
   password: 'your-password',
   ttl: 7 * 24 * 60 * 60 // 7 days
 });
+
+// Memory store (for testing)
+const memoryStore = createMemoryStore();
 ```
 
-#### Backend Validation (Node.js)
+#### Protected Routes with HOC
 
 ```tsx
-import { createAuthMiddleware, requireAuth } from 'sessionize-auth/backend';
+import { withAuth } from 'sessionize-auth';
 
-// Express middleware
-app.use(createAuthMiddleware({
-  cookieName: 'session',
-  maxAge: 7 * 24 * 60 * 60 * 1000
-}));
+// Protect individual components
+const ProtectedDashboard = withAuth({
+  redirectPath: '/login',
+  fallback: LoadingComponent
+})(Dashboard);
 
-// Protect routes
-app.get('/api/protected', requireAuth, (req, res) => {
-  res.json({ user: req.session.account });
-});
+// Use in your routing
+<Route path="/dashboard" element={<ProtectedDashboard />} />
 ```
 
 ## 🎯 Framework Adapters
 
-### React
+### React ✅ Ready
 - `useAuth()` hook for state management
 - `withAuth()` HOC for component protection
 - `AuthProvider` for app-wide configuration
+- Full TypeScript support
 
-### Next.js
-- Server-side rendering support
-- Middleware for route protection
-- Automatic cookie handling
+### Next.js 🚧 Structure Ready
+- Server-side rendering support (planned)
+- Middleware for route protection (planned)
+- Automatic cookie handling (planned)
 
-### Angular (Coming Soon)
+### Angular 📋 Planned
 - Service-based architecture
 - Route guards
 - Dependency injection support
 
 ## 🛠️ Pluggable Stores
 
-- **localStorage**: Browser local storage
-- **sessionStorage**: Browser session storage  
-- **cookies**: HTTP cookies with security options
-- **Redis**: Redis-based session store
-- **Database**: SQL/NoSQL database integration
-- **Memory**: In-memory store for testing
+- **localStorage** ✅: Browser local storage with persistence
+- **sessionStorage** ✅: Browser session storage (cleared on tab close)
+- **cookies** ✅: HTTP cookies with security options (secure, sameSite)
+- **Redis** 🚧: Redis-based session store (structure ready)
+- **Database** 🚧: SQL/NoSQL database integration (structure ready)
+- **Memory** ✅: In-memory store for testing and SSR
 
-## 🔧 Backend SDK
+## 🎨 Demo Application
 
-The Node.js backend SDK provides:
-
-- Express middleware for session validation
-- JWT token validation
-- Database session management
-- Custom validators
+Experience Sessionize Auth v2.0 with our complete demo application:
 
 ```bash
-npm install @sessionize-auth/node
+# Clone and setup
+git clone https://github.com/Katumbela/sessionize-auth.git
+cd sessionize-auth
+
+# Install dependencies
+npm install
+
+# Run demo
+npm run demo:dev
 ```
 
-## 📖 Examples
+**Demo Features:**
+- ✅ Complete authentication flow
+- ✅ Protected routes with return-to functionality
+- ✅ Modern, responsive UI
+- ✅ TypeScript integration
+- ✅ Multiple storage options
 
-Check out the [demo application](./demo/) for a complete working example.
+**Demo Credentials:**
+- Email: `demo@example.com`
+- Password: `password`
+
+## 🚀 Getting Started with Demo
+
+### Quick Setup
+
+```bash
+# Option 1: Use the setup script (Windows)
+./setup-demo.ps1
+
+# Option 2: Use the setup script (Linux/Mac)
+./setup-demo.sh
+
+# Option 3: Manual setup
+npm install
+cd demo
+npm install
+npm run dev
+```
+
+### Project Structure
+
+```
+sessionize-auth/
+├── src/
+│   ├── core/                    # Core session management
+│   ├── adapters/react/          # React integration
+│   ├── stores/                  # Pluggable storage backends
+│   └── index.ts                 # Main exports
+├── demo/                        # Complete demo application
+│   ├── src/
+│   │   ├── components/          # Reusable components
+│   │   ├── pages/               # Application pages
+│   │   └── App.tsx              # Main app component
+│   └── README.md                # Demo documentation
+└── README.md                    # This file
+```
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
+Contributions are welcome! Here's how you can help:
+
+1. **Report Issues**: Found a bug? [Open an issue](https://github.com/Katumbela/sessionize-auth/issues)
+2. **Suggest Features**: Have an idea? [Start a discussion](https://github.com/Katumbela/sessionize-auth/discussions)
+3. **Submit PRs**: Want to contribute code? Fork and submit a pull request
+4. **Improve Docs**: Help us make the documentation better
+
+### Development Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/Katumbela/sessionize-auth.git
+cd sessionize-auth
+
+# Install dependencies
+npm install
+
+# Run tests
+npm test
+
+# Build the library
+npm run build
+
+# Run demo
+npm run demo:dev
+```
 
 ## 📄 License
 
@@ -211,9 +288,21 @@ This project is licensed under the ISC License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 - Built with [Zustand](https://github.com/pmndrs/zustand) for state management
-- Inspired by modern authentication patterns
+- Inspired by modern authentication patterns and best practices
 - Community feedback and contributions
+- Special thanks to all contributors and users
+
+## 📞 Support
+
+- **Documentation**: [README](./README.md) and [Demo README](./demo/README.md)
+- **Issues**: [GitHub Issues](https://github.com/Katumbela/sessionize-auth/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Katumbela/sessionize-auth/discussions)
+- **Email**: [ja3328173@gmail.com](mailto:ja3328173@gmail.com)
 
 ---
 
-Made with ❤️ by [Joao Afonso Katombela](https://github.com/Katumbela)
+<div align="center">
+  <strong>Made with ❤️ by <a href="https://github.com/Katumbela">Joao Afonso Katombela</a></strong>
+  <br>
+  <em>Empowering developers with flexible session management</em>
+</div>
