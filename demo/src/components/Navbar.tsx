@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from 'sessionize-auth'
 
 const Navbar: React.FC = () => {
-  const { account, isAuthenticated, logout } = useAuth()
+  const { account, isAuthenticated, closeSession } = useAuth()
 
   return (
     <nav className="nav">
@@ -27,7 +27,7 @@ const Navbar: React.FC = () => {
               <span className="status authenticated">
                 Logged in as {account?.name || account?.email}
               </span>
-              <button className="btn btn-danger" onClick={logout}>
+              <button className="btn btn-danger" onClick={closeSession}>
                 Logout
               </button>
             </>
