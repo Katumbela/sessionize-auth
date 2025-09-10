@@ -5,4 +5,4 @@
 export * from "./google";
 export * from "./microsoft";
 export * from "./github";
-export * from "./base";
+export { BaseSSOProvider, SSOErrorClass } from "./base";

@@ -22,6 +22,13 @@
 - **Configurable Parameters**: Customizable return-to parameter names
 - **Security**: Automatic cleanup of expired return-to states
 
+#### 🔑 **SSO Integration**
+- **Multiple Providers**: Google, Microsoft, GitHub OAuth 2.0 support
+- **Custom Providers**: Extensible system for any OAuth 2.0 provider
+- **Popup & Redirect Modes**: Flexible authentication flows
+- **Token Management**: Automatic token refresh and validation
+- **Security**: State parameter validation and CSRF protection
+
 #### 🎯 **Enhanced React Integration**
 - **useAuth Hook**: Modern hook-based API for authentication state
 - **AuthProvider**: Context-based authentication management
@@ -75,6 +82,46 @@ const ProtectedComponent = withAuth({
   redirectPath: '/login',
   fallback: LoadingComponent
 })(MyComponent);
+```
+
+### SSO Integration
+
+```tsx
+// SSO configuration and usage
+import { SSOManager, useSSO, SSOProviderList } from 'sessionize-auth';
+
+// Configure SSO providers
+const ssoManager = new SSOManager({
+  providers: [
+    {
+      id: 'google',
+      name: 'Google',
+      clientId: 'your-google-client-id',
+      redirectUri: 'http://localhost:3000/auth/callback',
+      scopes: ['openid', 'email', 'profile']
+    }
+  ]
+});
+
+// Use SSO in components
+function LoginPage() {
+  const { login } = useAuth();
+  const { providers, loginWithProvider } = useSSO(ssoManager);
+
+  const handleSSOLogin = async (providerId: string) => {
+    const result = await loginWithProvider(providerId);
+    if (result.success && result.user) {
+      login(result.user);
+    }
+  };
+
+  return (
+    <SSOProviderList 
+      providers={providers}
+      onProviderLogin={handleSSOLogin}
+    />
+  );
+}
 ```
 
 ### Storage APIs

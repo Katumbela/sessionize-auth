@@ -1,4 +1,4 @@
-import { SSOProvider, SSOProviderConfig, SSOUser, SSOError } from "../types";
+import { SSOProvider, SSOProviderConfig, SSOUser } from "../types";
 
 /**
  * Base SSO Provider class
@@ -81,7 +81,7 @@ export abstract class BaseSSOProvider {
         expiresIn: data.expires_in
       };
     } catch (error) {
-      throw new SSOError({
+      throw new SSOErrorClass({
         code: 'TOKEN_EXCHANGE_FAILED',
         message: 'Failed to exchange authorization code for access token',
         provider: this.providerId,
@@ -109,7 +109,7 @@ export abstract class BaseSSOProvider {
       const data = await response.json();
       return this.parseUserInfo(data, accessToken);
     } catch (error) {
-      throw new SSOError({
+      throw new SSOErrorClass({
         code: 'USER_INFO_FAILED',
         message: 'Failed to get user information',
         provider: this.providerId,
@@ -147,7 +147,7 @@ export abstract class BaseSSOProvider {
         expiresIn: data.expires_in
       };
     } catch (error) {
-      throw new SSOError({
+      throw new SSOErrorClass({
         code: 'TOKEN_REFRESH_FAILED',
         message: 'Failed to refresh access token',
         provider: this.providerId,
@@ -171,7 +171,7 @@ export abstract class BaseSSOProvider {
 /**
  * SSO Error class
  */
-export class SSOError extends Error {
+export class SSOErrorClass extends Error {
   public code: string;
   public provider?: string;
   public details?: any;

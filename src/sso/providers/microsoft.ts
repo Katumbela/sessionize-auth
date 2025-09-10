@@ -1,4 +1,5 @@
-import { BaseSSOProvider, SSOUser } from "./base";
+import { BaseSSOProvider } from "./base";
+import { SSOUser } from "../types";
 
 /**
  * Microsoft OAuth 2.0 Provider

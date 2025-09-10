@@ -12,6 +12,7 @@ A powerful, flexible session management library for modern web applications with
 - 🔐 **Multiple Storage Options**: localStorage, sessionStorage, cookies, Redis, database
 - ⚡ **Return-to Functionality**: Automatic redirection after login with smart session management
 - 🎯 **Framework Adapters**: Dedicated adapters for React (ready), Next.js (structure), Angular (planned)
+- 🔑 **SSO Integration**: Single Sign-On with Google, Microsoft, GitHub and custom providers
 - 📱 **TypeScript First**: Full type safety and excellent developer experience
 - 🔄 **Pluggable Architecture**: Modular design for maximum flexibility and extensibility
 - 🚀 **Lightweight**: Minimal dependencies with Zustand for state management
@@ -68,6 +69,62 @@ function Dashboard() {
 
 // 3. Or use the HOC
 const ProtectedDashboard = withAuth()(Dashboard);
+```
+
+### SSO Integration
+
+```tsx
+import { AuthProvider, useAuth, SSOManager, SSOProviderList } from 'sessionize-auth';
+
+// Configure SSO providers
+const ssoManager = new SSOManager({
+  providers: [
+    {
+      id: 'google',
+      name: 'Google',
+      clientId: 'your-google-client-id',
+      redirectUri: 'http://localhost:3000/auth/callback',
+      scopes: ['openid', 'email', 'profile']
+    },
+    {
+      id: 'microsoft',
+      name: 'Microsoft',
+      clientId: 'your-microsoft-client-id',
+      redirectUri: 'http://localhost:3000/auth/callback',
+      scopes: ['openid', 'email', 'profile', 'User.Read']
+    }
+  ]
+});
+
+function App() {
+  return (
+    <AuthProvider config={{ storageType: 'localStorage' }}>
+      <YourApp />
+    </AuthProvider>
+  );
+}
+
+// Use SSO in your login component
+function LoginPage() {
+  const { login } = useAuth();
+  const { providers, loginWithProvider } = useSSO(ssoManager);
+
+  const handleSSOLogin = async (providerId: string) => {
+    const result = await loginWithProvider(providerId);
+    if (result.success && result.user) {
+      login(result.user);
+    }
+  };
+
+  return (
+    <div>
+      <SSOProviderList 
+        providers={providers}
+        onProviderLogin={handleSSOLogin}
+      />
+    </div>
+  );
+}
 ```
 
 ### Advanced Usage with Custom Stores
@@ -189,6 +246,13 @@ const ProtectedDashboard = withAuth({
 - **Database** 🚧: SQL/NoSQL database integration (structure ready)
 - **Memory** ✅: In-memory store for testing and SSR
 
+## 🔑 SSO Providers
+
+- **Google** ✅: OAuth 2.0 with OpenID Connect
+- **Microsoft** ✅: Azure AD OAuth 2.0 integration
+- **GitHub** ✅: GitHub OAuth 2.0 authentication
+- **Custom** ✅: Extensible provider system for any OAuth 2.0 provider
+
 ## 🎨 Demo Application
 
 Experience Sessionize Auth v2.0 with our complete demo application:
@@ -208,6 +272,7 @@ npm run demo:dev
 **Demo Features:**
 - ✅ Complete authentication flow
 - ✅ Protected routes with return-to functionality
+- ✅ SSO integration with Google, Microsoft, GitHub
 - ✅ Modern, responsive UI
 - ✅ TypeScript integration
 - ✅ Multiple storage options

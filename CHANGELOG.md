@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Enhanced `withAuth` HOC with better configuration options
   - Full TypeScript support for all React components
 
+- **SSO APIs**
+  - `SSOManager` class for managing multiple OAuth providers
+  - `useSSO` hook for React integration
+  - `useSSOCallback` hook for handling OAuth callbacks
+  - `SSOButton` and `SSOProviderList` components
+  - `SSOCallback` component for callback handling
+  - Provider-specific classes: `GoogleSSOProvider`, `MicrosoftSSOProvider`, `GitHubSSOProvider`
+
 - **Pluggable Storage System**
   - `createLocalStorageStore` for browser local storage
   - `createSessionStorageStore` for session-based storage
@@ -35,10 +43,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Automatic cleanup of expired return-to states
   - 30-minute expiration for return-to URLs
 
+- **SSO Integration**
+  - Google OAuth 2.0 provider with OpenID Connect
+  - Microsoft Azure AD OAuth 2.0 integration
+  - GitHub OAuth 2.0 authentication
+  - Extensible provider system for custom OAuth 2.0 providers
+  - Popup and redirect authentication modes
+  - Automatic token refresh and validation
+  - State parameter validation for CSRF protection
+  - React hooks and components for easy integration
+
 - **Demo Application**
   - Complete working example with modern UI
   - Authentication flow demonstration
   - Protected routes with return-to functionality
+  - SSO integration with multiple providers
   - TypeScript integration showcase
   - Responsive design with CSS3 animations
 
@@ -111,6 +130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Demo Application**
   - Complete working example
+  - SSO integration demonstration
   - User interaction testing
   - Cross-browser compatibility
 

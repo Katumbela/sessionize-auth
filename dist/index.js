@@ -31,6 +31,8 @@ __exportStar(require("./core"), exports);
 __exportStar(require("./adapters/react"), exports);
 // Pluggable stores
 __exportStar(require("./stores"), exports);
+// SSO (Single Sign-On)
+__exportStar(require("./sso"), exports);
 // Legacy exports (for backward compatibility)
 var hoc_1 = require("./hoc");
 Object.defineProperty(exports, "withAuth", { enumerable: true, get: function () { return __importDefault(hoc_1).default; } });

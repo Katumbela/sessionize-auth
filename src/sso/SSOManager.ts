@@ -6,7 +6,7 @@ import {
   SSOAuthState,
   SSOError 
 } from "./types";
-import { BaseSSOProvider, SSOError as SSOErrorClass } from "./providers/base";
+import { BaseSSOProvider, SSOErrorClass } from "./providers/base";
 import { GoogleSSOProvider } from "./providers/google";
 import { MicrosoftSSOProvider } from "./providers/microsoft";
 import { GitHubSSOProvider } from "./providers/github";
