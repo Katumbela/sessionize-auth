@@ -1,278 +1,219 @@
-# Sessionize Auth Lib
+# 🚀 Sessionize Auth v2.0
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/seu-usuario/sessionize-auth)  
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)  
-[![npm version](https://img.shields.io/npm/v/sessionize-auth.svg)](https://www.npmjs.com/package/sessionize-auth)
+A powerful, flexible session management library for modern web applications with support for React, Next.js, Angular, and more.
 
-A **Sessionize Auth** é uma biblioteca open source para gerenciamento de sessões em aplicações React. Ela integra o gerenciamento de estado com [Zustand](https://github.com/pmndrs/zustand) e a persistência de dados através de [js-cookie](https://github.com/js-cookie/js-cookie).  
+[![npm version](https://badge.fury.io/js/sessionize-auth.svg)](https://badge.fury.io/js/sessionize-auth)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/Katumbela/sessionize-auth)
 
----
+## ✨ Features
 
-## Índice
+- 🔐 **Multiple Storage Options**: localStorage, sessionStorage, cookies, Redis, database
+- ⚡ **Return-to Functionality**: Automatic redirection after login with smart session management
+- 🎯 **Framework Adapters**: Dedicated adapters for React (ready), Next.js (structure), Angular (planned)
+- 📱 **TypeScript First**: Full type safety and excellent developer experience
+- 🔄 **Pluggable Architecture**: Modular design for maximum flexibility and extensibility
+- 🚀 **Lightweight**: Minimal dependencies with Zustand for state management
+- 🧪 **Well Tested**: Comprehensive test coverage with Jest
+- 🎨 **Demo Application**: Complete working example with modern UI
 
-- [Introdução](#introdução)
-- [Recursos](#recursos)
-- [Instalação](#instalação)
-- [Documentação](#documentação)
-  - [1. Criando a Session Store](#1-criando-a-session-store)
-  - [2. Utilizando o HOC withAuth](#2-utilizando-o-hoc-withauth)
-- [Exemplo de Aplicação Real](#exemplo-de-aplicação-real)
-- [Testes](#testes)
-- [Contribuições](#contribuições)
-- [Licença](#licença)
-- [Contato](#contato)
-- [Agradecimentos](#agradecimentos)
+## 🚀 Quick Start
 
----
-
-## Introdução
-
-A **Sessionize Auth** simplifica o gerenciamento de sessões em aplicações React. Ela combina o poder do gerenciamento de estado reativo do [Zustand](https://github.com/pmndrs/zustand) com a persistência de dados por meio de `localStorage`, `sessionStorage` ou `cookies` (usando [js-cookie](https://github.com/js-cookie/js-cookie)).  
-Além disso, o HOC `withAuth` permite que você defina áreas protegidas na sua aplicação, redirecionando automaticamente os usuários que não estão autenticados para uma rota pré-definida.
-
----
-
-## Recursos
-
-- **Fácil de usar:** Gerencie sessões com métodos simples e diretos.
-- **Multi-storage:** Escolha entre `localStorage`, `sessionStorage` ou `cookies` para persistência.
-- **Estado reativo com Zustand:** Atualize e compartilhe o estado da sessão de forma eficiente.
-- **Proteção de rotas via HOC:** Utilize o `withAuth` para redirecionar usuários não autenticados.
-- **Customizável e Open Source:** Adapte a biblioteca às necessidades do seu projeto e contribua para o seu aprimoramento.
-
----
-
-## Instalação
-
-Instale a biblioteca via npm ou yarn:
+### Installation
 
 ```bash
-# Usando npm
 npm install sessionize-auth
-
-# Usando yarn
+# or
 yarn add sessionize-auth
+# or
+pnpm add sessionize-auth
 ```
 
----
-
-## Documentação
-
-### 1. Criando a Session Store
-
-A função `createSessionStore` permite criar uma _store_ que gerencia o estado da sessão do usuário, definindo o tipo de armazenamento que deseja usar.
-
-#### Exemplo de Definição e Criação
+### Basic Usage (React)
 
 ```tsx
-import { createSessionStore } from "sessionize-auth";
+import { AuthProvider, useAuth, withAuth } from 'sessionize-auth';
 
-interface Account {
-  id: string;
-  name: string;
+// 1. Wrap your app with AuthProvider
+function App() {
+  return (
+    <AuthProvider
+      config={{
+        storageType: 'localStorage',
+        redirectPath: '/login',
+        returnToParam: 'returnTo'
+      }}
+    >
+      <YourApp />
+    </AuthProvider>
+  );
 }
 
-const useSessionStore = createSessionStore<Account>({
-  storageType: "localStorage", // Outras opções: "sessionStorage" ou "cookies"
+// 2. Use the useAuth hook
+function Dashboard() {
+  const { account, isAuthenticated, login, logout } = useAuth();
+  
+  if (!isAuthenticated) {
+    return <div>Please log in</div>;
+  }
+  
+  return (
+    <div>
+      <h1>Welcome, {account.name}!</h1>
+      <button onClick={logout}>Logout</button>
+    </div>
+  );
+}
+
+// 3. Or use the HOC
+const ProtectedDashboard = withAuth()(Dashboard);
+```
+
+### Next.js Usage
+
+```tsx
+import { AuthProvider, useAuth } from 'sessionize-auth/nextjs';
+
+// pages/_app.tsx
+function MyApp({ Component, pageProps }) {
+  return (
+    <AuthProvider config={{ storageType: 'cookies' }}>
+      <Component {...pageProps} />
+    </AuthProvider>
+  );
+}
+
+// middleware.ts
+import { createAuthMiddleware } from 'sessionize-auth/nextjs';
+
+export default createAuthMiddleware({
+  protectedPaths: ['/dashboard', '/profile'],
+  redirectPath: '/login'
+});
+
+export const config = {
+  matcher: ['/dashboard/:path*', '/profile/:path*']
+};
+```
+
+## 📚 Documentation
+
+### Core Concepts
+
+#### Session Store
+The session store is responsible for persisting user data across browser sessions.
+
+```tsx
+import { createSessionStore } from 'sessionize-auth';
+
+const store = createSessionStore({
+  storageType: 'localStorage', // 'localStorage' | 'sessionStorage' | 'cookies'
+  storageKey: 'user_session'
 });
 ```
 
-#### Métodos Disponíveis
-
-- **startSession(account: T): void**  
-  Inicia a sessão: armazena os dados do usuário no storage escolhido e atualiza o estado da _store_.
-
-- **closeSession(): void**  
-  Encerra a sessão: remove os dados do usuário do storage e atualiza o estado da _store_.
-
-#### Como Usar
-
-Você pode acessar os métodos diretamente a partir da _store_. Por exemplo:
+#### Return-to Functionality
+Automatically redirect users back to their intended destination after login.
 
 ```tsx
-// Iniciando a sessão
-useSessionStore.getState().startSession({ id: "123", name: "João" });
+// When accessing a protected route, the current URL is saved
+// After login, user is redirected back to the original location
+const { login } = useAuth();
 
-// Encerrando a sessão
-useSessionStore.getState().closeSession();
+// Login with return-to
+login(userData, '/dashboard/settings');
 ```
 
-> **Dica:** Para acessar o estado reativo em componentes, basta usar o hook `useSessionStore` normalmente.
+### Advanced Configuration
 
----
-
-### 2. Utilizando o HOC withAuth
-
-O HOC `withAuth` é uma função de alta ordem que envolve seu componente e verifica a existência de uma sessão ativa. Caso o usuário não esteja autenticado, ele é redirecionado para o caminho definido.
- 
- 
-#### Exemplo de Uso
-
-Após definir sua _store_ e seu componente, basta envolver seu componente com o HOC:
+#### Custom Storage Backend
 
 ```tsx
-import React from "react";
-import withAuth from "sessionize-auth";
-import { useSessionStore } from "./stores/sessionStore"; // Exemplo de importação da sua store
-import Dashboard from "./pages/Dashboard"; // Seu componente protegido
+import { createRedisStore } from 'sessionize-auth/stores';
 
-export default withAuth(Dashboard, useSessionStore, "/login");
-```
-
-> **Observação:**  
-> O HOC utiliza o hook `useEffect` para monitorar a sessão. Se o `account` for nulo, o usuário será redirecionado automaticamente para a rota definida em `redirectPath`.
-
----
-
-## Exemplo de Aplicação Real
-
-Imagine uma aplicação simples onde o usuário precisa estar autenticado para acessar o dashboard. A seguir, um passo a passo:
-
-### Passo 1: Configuração da Store
-
-Crie uma _store_ para gerenciar a sessão do usuário:
-
-```tsx
-// src/stores/session.ts
-
-import { createSessionStore } from "sessionize-auth";
-
-interface Account {
-  id: string;
-  email: string;
-}
-
-export const useSessionStore = createSessionStore<Account>({
-  storageType: "cookies", // Alternativas: "localStorage" ou "sessionStorage"
+const redisStore = createRedisStore({
+  host: 'localhost',
+  port: 6379,
+  password: 'your-password',
+  ttl: 7 * 24 * 60 * 60 // 7 days
 });
 ```
 
-### Passo 2: Protegendo Componentes com o HOC withAuth
-
-Em vez de envolver suas rotas com um provider, você protege cada componente individualmente utilizando o HOC.
-
-#### Página de Dashboard Protegida
+#### Backend Validation (Node.js)
 
 ```tsx
-// src/pages/Dashboard.tsx
-import React from "react";
-import { useSessionStore } from "../stores/session";
-import withAuth from "sessionize-auth";
+import { createAuthMiddleware, requireAuth } from 'sessionize-auth/backend';
 
-const Dashboard = () => {
-  const { account, closeSession } = useSessionStore();
+// Express middleware
+app.use(createAuthMiddleware({
+  cookieName: 'session',
+  maxAge: 7 * 24 * 60 * 60 * 1000
+}));
 
-  const handleLogout = () => {
-    closeSession();
-    window.location.pathname = "/login"; // Redirecionamento após logout
-  };
-
-  return (
-    <div>
-      <h1>Dashboard</h1>
-      {account && <p>Bem-vindo, {account.email}</p>}
-      <button onClick={handleLogout}>Sair</button>
-    </div>
-  );
-};
-
-export default withAuth(Dashboard, useSessionStore, "/login");
+// Protect routes
+app.get('/api/protected', requireAuth, (req, res) => {
+  res.json({ user: req.session.account });
+});
 ```
 
-#### Página de Login
+## 🎯 Framework Adapters
 
-Após a autenticação, inicie a sessão:
+### React
+- `useAuth()` hook for state management
+- `withAuth()` HOC for component protection
+- `AuthProvider` for app-wide configuration
 
-```tsx
-// src/pages/Login.tsx
-import React from "react";
-import { useSessionStore } from "../stores/session";
+### Next.js
+- Server-side rendering support
+- Middleware for route protection
+- Automatic cookie handling
 
-const Login = () => {
-  const { startSession } = useSessionStore();
+### Angular (Coming Soon)
+- Service-based architecture
+- Route guards
+- Dependency injection support
 
-  const handleLogin = () => {
-    // Simulação de autenticação bem-sucedida
-    const userData = { id: "001", email: "usuario@example.com" };
-    startSession(userData);
-    window.location.pathname = "/dashboard"; // Redirecionamento após login
-  };
+## 🛠️ Pluggable Stores
 
-  return (
-    <div>
-      <h1>Login</h1>
-      <button onClick={handleLogin}>Entrar</button>
-    </div>
-  );
-};
+- **localStorage**: Browser local storage
+- **sessionStorage**: Browser session storage  
+- **cookies**: HTTP cookies with security options
+- **Redis**: Redis-based session store
+- **Database**: SQL/NoSQL database integration
+- **Memory**: In-memory store for testing
 
-export default Login;
-```
+## 🔧 Backend SDK
 
----
+The Node.js backend SDK provides:
 
-## Testes
-
-A biblioteca já conta com testes unitários que cobrem:
-
-- A inicialização da sessão a partir de diferentes _storages_ (`localStorage`, `sessionStorage` e `cookies`).
-- O funcionamento dos métodos `startSession` e `closeSession`.
-- O redirecionamento automático do HOC `withAuth` quando não há uma sessão ativa.
-
-### Executando os Testes
-
-Para rodar os testes utilizando o Jest, execute:
+- Express middleware for session validation
+- JWT token validation
+- Database session management
+- Custom validators
 
 ```bash
-npm run test
-# ou
-yarn test
+npm install @sessionize-auth/node
 ```
 
----
+## 📖 Examples
 
-## Contribuições
+Check out the [demo application](./demo/) for a complete working example.
 
-Contribuições são muito bem-vindas! Siga os passos abaixo para contribuir:
+## 🤝 Contributing
 
-1. **Fork** este repositório.
-2. Crie uma branch para sua feature:
-   ```bash
-   git checkout -b feature/nova-funcionalidade
-   ```
-3. Realize os commits com suas alterações:
-   ```bash
-   git commit -m "Adiciona nova funcionalidade"
-   ```
-4. Envie a branch para o repositório remoto:
-   ```bash
-   git push origin feature/nova-funcionalidade
-   ```
-5. Abra um Pull Request neste repositório.
+Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
 
----
-<!-- 
-## Licença
+## 📄 License
 
-Distribuído sob a [Licença MIT](./LICENSE). Veja o arquivo para mais detalhes.
+This project is licensed under the ISC License - see the [LICENSE](LICENSE) file for details.
 
---- -->
+## 🙏 Acknowledgments
 
-## Contato
-
-Caso tenha dúvidas, sugestões ou encontre algum problema, sinta-se à vontade para abrir uma _issue_ ou entrar em contato:
-
-- **Email:** [ja3328173@gmail.com](mailto:ja3328173@gmail.com)
-- **GitHub:** [github.com/katumbela](https://github.com/katumbela)
+- Built with [Zustand](https://github.com/pmndrs/zustand) for state management
+- Inspired by modern authentication patterns
+- Community feedback and contributions
 
 ---
 
-## Agradecimentos
-
-- **[Zustand](https://github.com/pmndrs/zustand):** Por fornecer um gerenciamento de estado leve e eficiente.
-- **[js-cookie](https://github.com/js-cookie/js-cookie):** Pela facilidade na manipulação de cookies.
-- A comunidade open source, que contribui para um ecossistema cada vez melhor!
-
-<div align="center">
-  <img src="https://img.shields.io/badge/feito_com_amor-❤️-red" alt="Feito com amor" />
-</div>
+Made with ❤️ by [Joao Afonso Katombela](https://github.com/Katumbela)

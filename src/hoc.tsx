@@ -8,7 +8,7 @@ const withAuth = <T,>(
 ) => {
   const AuthenticatedComponent: FC = (props) => {
 
-    const account = sessionStore().account; // Obtém o estado da sessão
+    const { account } = sessionStore(); // Obtém o estado da sessão
 
     useEffect(() => {
       if (!account) {
@@ -16,7 +16,9 @@ const withAuth = <T,>(
       }
     }, [account]);
 
-    if (!account) return null;
+    if (!account) {
+      return null;
+    }
 
     return <WrappedComponent {...props} />;
   };
