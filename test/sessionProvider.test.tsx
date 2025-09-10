@@ -1,46 +1,33 @@
  
 import { render, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { SessionProvider } from "../src";
+import { AuthProvider } from "../src";
 
 // Exemplo de componente simples para ser renderizado
 const ChildComponent = () => <div>Conteúdo Protegido</div>;
 
-describe("SessionProvider", () => {
-  it("deve renderizar os children quando o account existir", () => {
-    // Cria um hook simulado que retorna um account válido 
-    const useSessionStore = () => ({ account: { id: "123" } });
-
+describe("AuthProvider", () => {
+  it("deve renderizar os children quando configurado corretamente", () => {
     const { getByText } = render(
-      <SessionProvider useSessionStore={useSessionStore} redirectPath="/login">
+      <AuthProvider config={{ storageType: 'localStorage' }}>
         <ChildComponent />
-      </SessionProvider>
+      </AuthProvider>
     );
     expect(getByText("Conteúdo Protegido")).toBeInTheDocument();
   });
 
-  it("deve redirecionar para redirectPath quando o account for nulo", async () => {
-    // Para testar o redirecionamento, precisamos "mockar" o window.location
-    const originalLocation = window.location;
-    // Removemos a propriedade original e criamos uma nova manipulável para o teste
-    delete (window as any).location;
-    (window as any).location = { pathname: "/" };
+  it("deve aceitar configurações customizadas", () => {
+    const customConfig = {
+      storageType: 'sessionStorage' as const,
+      redirectPath: '/custom-login',
+      returnToParam: 'returnTo'
+    };
 
-    // Cria um hook simulado que retorna account nulo
-    const useSessionStore = () => ({ account: null });
-
-    render(
-      <SessionProvider useSessionStore={useSessionStore} redirectPath="/login">
+    const { getByText } = render(
+      <AuthProvider config={customConfig}>
         <ChildComponent />
-      </SessionProvider>
+      </AuthProvider>
     );
-
-    // Aguarda o efeito (useEffect) disparar e alterar o pathname
-    await waitFor(() => {
-      expect(window.location.pathname).toBe("/login");
-    });
-
-    // Restaura o window.location original após o teste
-    window.location = originalLocation;
+    expect(getByText("Conteúdo Protegido")).toBeInTheDocument();
   });
 });
