@@ -15,6 +15,8 @@ export * from "./adapters/react";
 // Pluggable stores
 export * from "./stores";
 
+// SSO (Single Sign-On)
+export * from "./sso";
 
 // Legacy exports (for backward compatibility)
 export { default as withAuth } from "./hoc";
